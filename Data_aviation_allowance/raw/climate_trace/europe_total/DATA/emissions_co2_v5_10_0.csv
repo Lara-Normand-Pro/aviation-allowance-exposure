@@ -1,0 +1,11 @@
+sector,subsector,gas,period_start,period_end,emissions_quantity,asset_count
+transportation,international-aviation,co2,2021-01-01 00:00:00,2021-12-31 00:00:00,77211183.28976893,
+transportation,international-aviation,co2,2022-01-01 00:00:00,2022-12-31 00:00:00,132304837.42647369,
+transportation,international-aviation,co2,2023-01-01 00:00:00,2023-12-31 00:00:00,154742638.7302204,
+transportation,international-aviation,co2,2024-01-01 00:00:00,2024-12-31 00:00:00,168321707.43505436,
+transportation,international-aviation,co2,2025-01-01 00:00:00,2025-12-31 00:00:00,175273965.86434004,
+transportation,domestic-aviation,co2,2021-01-01 00:00:00,2021-12-31 00:00:00,20179552.653954607,
+transportation,domestic-aviation,co2,2022-01-01 00:00:00,2022-12-31 00:00:00,22788660.848624583,
+transportation,domestic-aviation,co2,2023-01-01 00:00:00,2023-12-31 00:00:00,22348715.147941858,
+transportation,domestic-aviation,co2,2024-01-01 00:00:00,2024-12-31 00:00:00,22802252.117869545,
+transportation,domestic-aviation,co2,2025-01-01 00:00:00,2025-12-31 00:00:00,22549362.174740743,

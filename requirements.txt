@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy
+matplotlib>=3.7
+scipy         # used in labs/lab5
+jinja2        # needed for table styling in the notebook
+ipykernel     # to run the notebook in VS Code
+openpyxl      # read the UK ETS Excel reports

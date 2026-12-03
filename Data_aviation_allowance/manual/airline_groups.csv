@@ -1,0 +1,46 @@
+REGISTRY_CODE,INSTALLATION_IDENTIFIER,operator,group,business_model
+IE,201078,Ryanair DAC,Ryanair,low-cost
+PL,210498,Ryanair Sun (Buzz),Ryanair,low-cost
+IE,216762,Ryanair UK,Ryanair,low-cost
+AT,202913,Laudamotion,Ryanair,low-cost
+DE,200022,Deutsche Lufthansa,Lufthansa Group,network
+DE,207497,Eurowings,Lufthansa Group,network
+AT,200146,Austrian Airlines,Lufthansa Group,network
+BE,201543,Brussels Airlines,Lufthansa Group,network
+GB,200642,SWISS,Lufthansa Group,network
+DE,200351,Lufthansa Cargo,Lufthansa Group,network
+DE,225483,Lufthansa City Airlines,Lufthansa Group,network
+IT,201295,Air Dolomiti,Lufthansa Group,network
+DE,215460,Discover Airlines,Lufthansa Group,network
+ES,200357,Edelweiss,Lufthansa Group,network
+FR,200111,Air France,Air France-KLM,network
+NL,200284,KLM,Air France-KLM,network
+NL,201274,Transavia,Air France-KLM,network
+FR,200404,Transavia France,Air France-KLM,network
+FR,206098,HOP!,Air France-KLM,network
+FR,200472,HOP Regional,Air France-KLM,network
+FR,200121,HOP Britair,Air France-KLM,network
+FR,201535,HOP Airlinair,Air France-KLM,network
+IT,200935,British Airways,IAG,network
+ES,201518,Iberia,IAG,network
+ES,202533,Iberia Express,IAG,network
+ES,200651,Vueling,IAG,network
+IE,201573,Aer Lingus,IAG,network
+ES,223980,BA Euroflyer,IAG,network
+ES,201628,BA CityFlyer,IAG,network
+ES,210495,easyJet UK,easyJet,low-cost
+AT,210636,easyJet Europe,easyJet,low-cost
+FR,200835,easyJet Switzerland,easyJet,low-cost
+HU,200141,Wizz Air Hungary,Wizz Air,low-cost
+MT,220420,Wizz Air Malta,Wizz Air,low-cost
+RO,210591,Wizz Air UK,Wizz Air,low-cost
+SE,200082,SAS,SAS,network
+IE,216742,SAS Connect,SAS,network
+NO,200307,Norwegian Air Shuttle,Norwegian,low-cost
+IE,207688,Norwegian Air International,Norwegian,low-cost
+SE,216680,Norwegian Air Sweden,Norwegian,low-cost
+GB,210618,Norwegian Air UK,Norwegian,low-cost
+FI,200142,Finnair,Finnair,network
+GR,200647,Aegean Airlines,Aegean,network
+PT,200482,TAP Air Portugal,TAP,network
+GR,200602,Olympic Air,Aegean,network
