@@ -9,7 +9,13 @@ For group i and scenario s (base year 2025 emissions, 2026 rules):
     UK ETS cost      C_UK  = E_UK x UKA price                          free allocation also ends in 2026
     CORSIA cost      C_COR = E_COR x SGF x EEU price                   E_COR = total CO2 - E_ETS - E_UK
     Exposure         X = (C_ETS + C_UK + C_COR) / revenue   (main metric, %)
-                     Y = (C_ETS + C_UK + C_COR) / EBIT      (share of operating profit, %)
+                     Y = (C_ETS + C_UK + C_COR) / EBIT      (kept for reference, see below)
+
+Profit metrics. Reported EBIT is already net of the carbon cost paid in 2025 (allowances are an
+operating cost), so the full 2026 bill / EBIT counts that part twice. We therefore use:
+    Cost increase    dC = C_2026 - C_2025                   C_2025 at 2025 average prices and free shares
+    Profit impact    Z = dC / EBIT                          (main profit metric, %)
+    Pre-carbon base  W = C_2026 / (EBIT + C_2025)           (share of EBIT before carbon costs, %)
 
 Also computed:
     2025 to 2026 change  cost of the EU and UK allowances that were still free in 2025
@@ -56,6 +62,11 @@ SCENARIOS = {
     "Central": {"eua_eur": 90, "uka_gbp": 63, "eeu_usd": 30},
     "High": {"eua_eur": 130, "uka_gbp": 75, "eeu_usd": 60},
 }
+
+# Average 2025 prices, to rebuild the carbon cost already deducted from 2025 EBIT
+# (LSEG, Q1 2026 EUA and UKA price update: front-Dec ICE averages in 2025)
+EUA_2025_EUR = 74.40
+UKA_2025_GBP = 50.16
 
 # Share of carbon cost passed on to fares, tested as a sensitivity
 PASS_THROUGH = 0.5
@@ -138,15 +149,28 @@ def costs(df: pd.DataFrame, eua_eur: float, uka_gbp: float, eeu_usd: float, sgf:
                               + df["uk_free_2025_t"] * df["uka_eur"]) / 1e6
     df["extra_2026_pct_revenue"] = 100 * df["extra_2026_eur_m"] / df["revenue_eur_m"]
 
+    # 2025 carbon cost, already deducted from reported 2025 EBIT: allowances not covered by free
+    # allocation, at 2025 average prices. CORSIA held equal in both years (6% of the bill)
+    df["cost_2025_eur_m"] = (df["ets_t"] * (1 - df["free_share_2025"]) * EUA_2025_EUR
+                             + (df["uk_t"] - df["uk_free_2025_t"]) * UKA_2025_GBP / GBP_PER_EUR) / 1e6 \
+                            + df["corsia_cost_eur_m"].fillna(0)
+    # Increase 2025 to 2026 = end of free allocation + change in allowance prices
+    df["incr_2026_eur_m"] = df["total_cost_eur_m"] - df["cost_2025_eur_m"]
+    df["incr_2026_pct_revenue"] = 100 * df["incr_2026_eur_m"] / df["revenue_eur_m"]
+
     # Exposure metrics in percent
     df["cost_pct_revenue"] = 100 * df["total_cost_eur_m"] / df["revenue_eur_m"]
-    df["cost_pct_ebit"] = 100 * df["total_cost_eur_m"] / df["ebit_eur_m"]
+    df["cost_pct_ebit"] = 100 * df["total_cost_eur_m"] / df["ebit_eur_m"]          # overstated, reference only
+    df["incr_pct_ebit"] = 100 * df["incr_2026_eur_m"] / df["ebit_eur_m"]            # main profit metric
+    df["cost_pct_ebit_precarbon"] = 100 * df["total_cost_eur_m"] / (df["ebit_eur_m"] + df["cost_2025_eur_m"])
     df["ets_pct_revenue"] = 100 * df["ets_cost_eur_m"] / df["revenue_eur_m"]
     df["uk_pct_revenue"] = 100 * df["uk_cost_eur_m"] / df["revenue_eur_m"]
     df["corsia_pct_revenue"] = 100 * df["corsia_cost_eur_m"] / df["revenue_eur_m"]
 
     # Sensitivity: part of the cost passed on to fares
+    # If the same share is passed on in 2025 and 2026, EBIT falls by (1 - share) x the increase
     df["cost_pct_ebit_passthrough"] = df["cost_pct_ebit"] * (1 - PASS_THROUGH)
+    df["incr_pct_ebit_passthrough"] = df["incr_pct_ebit"] * (1 - PASS_THROUGH)
     return df
 
 
@@ -179,13 +203,15 @@ def summary_table(results: pd.DataFrame) -> pd.DataFrame:
     """Wide table: cost in % of revenue and % of EBIT per scenario, plus the 2025 to 2026 change."""
     order = list(SCENARIOS)
     rev = results.pivot(index="group", columns="scenario", values="cost_pct_revenue")[order]
-    ebit = results.pivot(index="group", columns="scenario", values="cost_pct_ebit")[order]
+    ebit = results.pivot(index="group", columns="scenario", values="incr_pct_ebit")[order]
     rev.columns = [f"rev_{s}_%" for s in order]
-    ebit.columns = [f"ebit_{s}_%" for s in order]
+    ebit.columns = [f"incr_ebit_{s}_%" for s in order]
     central = results[results["scenario"] == "Central"].set_index("group")
     info = central[["business_model", "corsia_missing"]]
-    extra = central[["extra_2026_pct_revenue"]].rename(columns={"extra_2026_pct_revenue": "extra_2026_Central_%rev"})
-    table = info.join(rev.round(1)).join(ebit.round(0)).join(extra.round(1))
+    extra = central[["incr_2026_pct_revenue", "cost_pct_ebit_precarbon"]].rename(
+        columns={"incr_2026_pct_revenue": "incr_2026_Central_%rev", "cost_pct_ebit_precarbon": "precarbon_ebit_Central_%"})
+    table = info.join(rev.round(1)).join(ebit.round(0)).join(extra.round({"incr_2026_Central_%rev": 1,
+                                                                         "precarbon_ebit_Central_%": 0}))
     return table.sort_values("rev_Central_%", ascending=False)
 
 
@@ -194,11 +220,12 @@ def save_latex_table(table: pd.DataFrame) -> None:
     t = table.copy()
     t.index = [g + (r"$^{*}$" if m else "") for g, m in zip(t.index, t["corsia_missing"])]
     t = t.drop(columns="corsia_missing")
-    for c in ["ebit_Low_%", "ebit_Central_%", "ebit_High_%"]:
+    t = t.drop(columns="precarbon_ebit_Central_%")   # in the CSV only, to keep the paper table compact
+    for c in ["incr_ebit_Low_%", "incr_ebit_Central_%", "incr_ebit_High_%"]:
         t[c] = t[c].round(0).astype(int)
     t.columns = ["Model", "Low", "Central", "High", "Low", "Central", "High", "Central"]
     body = t.to_latex(float_format="%.1f", escape=False)
-    head = (r" & & \multicolumn{3}{c}{\% of revenue} & \multicolumn{3}{c}{\% of EBIT} & Extra vs 2025 (\% rev.) \\"
+    head = (r" & & \multicolumn{3}{c}{Cost, \% of revenue} & \multicolumn{3}{c}{Increase, \% of EBIT} & Increase (\% rev.) \\"
             "\n" + r"\cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-9}")
     body = body.replace(r"\toprule", r"\toprule" + "\n" + head)
     (PROCESSED_DIR / "exposure_table.tex").write_text(body)
@@ -209,11 +236,13 @@ def hypothesis_check(results: pd.DataFrame) -> pd.DataFrame:
     ok = results[~results["corsia_missing"]]
     simple = ok.groupby(["scenario", "business_model"])[
         ["ets_share_of_total", "eu_uk_share_of_total", "ets_pct_revenue", "uk_pct_revenue", "corsia_pct_revenue",
-         "cost_pct_revenue", "cost_pct_ebit"]
+         "cost_pct_revenue", "cost_pct_ebit", "incr_pct_ebit", "cost_pct_ebit_precarbon"]
     ].mean()
-    sums = ok.groupby(["scenario", "business_model"])[["total_cost_eur_m", "revenue_eur_m", "ebit_eur_m"]].sum()
+    sums = ok.groupby(["scenario", "business_model"])[["total_cost_eur_m", "incr_2026_eur_m", "revenue_eur_m",
+                                                       "ebit_eur_m"]].sum()
     simple["weighted_cost_pct_revenue"] = 100 * sums["total_cost_eur_m"] / sums["revenue_eur_m"]
     simple["weighted_cost_pct_ebit"] = 100 * sums["total_cost_eur_m"] / sums["ebit_eur_m"]
+    simple["weighted_incr_pct_ebit"] = 100 * sums["incr_2026_eur_m"] / sums["ebit_eur_m"]
     return simple.round(2)
 
 
@@ -224,7 +253,7 @@ def rank_test(results: pd.DataFrame) -> pd.DataFrame:
     rows = []
     ok = results[~results["corsia_missing"]]
     for scen, g in ok.groupby("scenario"):
-        for col in ["cost_pct_revenue", "cost_pct_ebit"]:
+        for col in ["cost_pct_revenue", "incr_pct_ebit", "cost_pct_ebit_precarbon"]:
             lc = g.loc[g["business_model"] == "low-cost", col]
             nw = g.loc[g["business_model"] == "network", col]
             t = mannwhitneyu(lc, nw, alternative="greater", method="exact")

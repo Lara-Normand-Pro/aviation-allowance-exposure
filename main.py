@@ -36,6 +36,8 @@ if __name__ == "__main__":
     print(f"\n2025 to 2026 (central): end of free allocation adds EUR {extra / 1e3:.2f} bn, "
           f"{100 * extra / central['revenue_eur_m'].sum():.2f}% of revenue, "
           f"{100 * extra / central['total_cost_eur_m'].sum():.0f}% of the 2026 bill")
+    print(f"Increase over 2025 incl. price change (central): EUR {central['incr_2026_eur_m'].sum() / 1e3:.2f} bn, "
+          f"{100 * central['incr_2026_eur_m'].sum() / central['ebit_eur_m'].sum():.0f}% of combined EBIT")
 
     base = load_inputs()
     print("\nSensitivity: CORSIA growth factor (central prices)")

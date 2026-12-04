@@ -4,7 +4,8 @@ visualization.py
 Figures for the paper and slides of the project "Aviation allowance exposure".
 
     1. Heatmap: carbon cost in % of revenue, group x scenario (main exposure table)
-    2. Heatmap: carbon cost in % of EBIT, group x scenario
+    2. Heatmap: 2025 to 2026 cost increase in % of EBIT, group x scenario
+       (reported EBIT is already net of the 2025 carbon cost, so the full bill / EBIT is not used)
     3. Bar chart: EU ETS, UK ETS and CORSIA cost in % of revenue, central scenario
     4. Scatter: share of CO2 inside the EU or UK ETS vs cost in % of revenue (main driver)
     5. Bar chart: ETS emissions by group, base year
@@ -30,7 +31,8 @@ def _label(row) -> str:
     return row["group"] + (" *" if row["corsia_missing"] else "")
 
 
-def heatmap(results: pd.DataFrame, column: str, title: str, fname: str, cmap: str = "Reds") -> None:
+def heatmap(results: pd.DataFrame, column: str, title: str, fname: str, cmap: str = "Reds",
+            fmt: str = "{:.1f}") -> None:
     order = list(SCENARIOS)
     table = results.pivot(index="group", columns="scenario", values=column)[order]
     table = table.sort_values("Central", ascending=False)
@@ -45,7 +47,7 @@ def heatmap(results: pd.DataFrame, column: str, title: str, fname: str, cmap: st
     for i in range(table.shape[0]):
         for j in range(table.shape[1]):
             v = table.values[i, j]
-            ax.text(j, i, f"{v:.1f}", ha="center", va="center",
+            ax.text(j, i, fmt.format(v), ha="center", va="center",
                     color="white" if v > 0.6 * vmax else "black", fontsize=9)
     fig.colorbar(im, ax=ax, label="%")
     ax.set_title(title)
@@ -119,7 +121,8 @@ def bar_emissions(results: pd.DataFrame) -> None:
 def make_figures(results: pd.DataFrame) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     heatmap(results, "cost_pct_revenue", "Carbon cost 2026, % of revenue", "heatmap_pct_revenue.png")
-    heatmap(results, "cost_pct_ebit", "Carbon cost 2026, % of EBIT", "heatmap_pct_ebit.png", cmap="Purples")
+    heatmap(results, "incr_pct_ebit", "Carbon cost increase 2025 to 2026, % of EBIT", "heatmap_pct_ebit.png",
+            cmap="Purples", fmt="{:.0f}")
     bar_central(results)
     scatter_scope(results)
     bar_emissions(results)

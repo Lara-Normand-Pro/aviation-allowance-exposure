@@ -16,8 +16,8 @@ Role: **Climate Risk Analyst** · Team: Lara Normand, Amine Benbachir Hassani, T
 5. Aggregates emissions and free allocation by group and year.
 6. Reads Climate TRACE aviation emissions by country (context and validation).
 7. Reads UK ETS Registry reports and maps UK ETS aircraft operator accounts to the same 11 groups (`uk_ets.py`).
-8. Computes the 2026 EU ETS, UK ETS and CORSIA cost per group under three carbon-price scenarios, and the extra cost versus 2025 from the end of free allocation (`model.py`).
-9. Expresses it as exposure: carbon cost / revenue (main metric) and carbon cost / EBIT (`model.py`).
+8. Computes the 2026 EU ETS, UK ETS and CORSIA cost per group under three carbon-price scenarios, and the cost increase versus 2025 (end of free allocation and higher prices) (`model.py`).
+9. Expresses it as exposure: carbon cost / revenue (main metric) and 2025 to 2026 cost increase / EBIT (`model.py`). Reported 2025 EBIT is already net of the 2025 carbon cost, rebuilt at 2025 average prices (EUA EUR 74.40, UKA GBP 50.16, LSEG).
 10. Runs sensitivities: CORSIA growth factor, results without the UK ETS term, Swiss ETS estimate scaled to the 1.1 Mt cap, a rough 2029 EU ETS extension scenario, 50% pass-through to fares (`model.py`).
 11. Produces the exposure charts used in the paper and slides (`visualization.py`).
 
@@ -89,8 +89,8 @@ All paths are relative to the project folder: no path needs to be edited.
 | `ets_by_group.csv` | Emissions, free allocation and free share per group and year |
 | `climate_trace_aviation_country.csv` | Climate TRACE aviation CO₂ by country and subsector, EEA flag, 2021–2025 |
 | `results_2025_ets_cost.csv` | 2025 emissions, free share and 2026 ETS cost per group at €70/90/130 (notebook) |
-| `results_exposure.csv` | ETS and CORSIA cost, cost / revenue and cost / EBIT per group and scenario (`model.py`) |
-| `exposure_table.csv` / `.tex` | Summary table: groups × scenarios, % of revenue, % of EBIT, extra cost vs 2025 (`model.py`) |
+| `results_exposure.csv` | ETS and CORSIA cost, cost / revenue, 2025 cost, increase / EBIT and cost / pre-carbon EBIT per group and scenario (`model.py`) |
+| `exposure_table.csv` / `.tex` | Summary table: groups × scenarios, cost in % of revenue, increase in % of EBIT and of revenue (`model.py`) |
 | `averages_by_model.csv` | Simple and revenue-weighted averages by business model (H1, H2) |
 | `sensitivity_sgf.csv` | CORSIA cost with growth factor 0.10 / 0.154 / 0.25 |
 | `uk_ets_operator_mapping.csv` | UK ETS aircraft operator accounts of the 11 groups, emissions 2023–2025, free allocation 2025–2026 |
@@ -99,7 +99,7 @@ All paths are relative to the project folder: no path needs to be edited.
 | `sensitivity_swiss_ets.csv` | Estimated Swiss ETS tonnes and cost per group, and the effect on cost in % of revenue and rank |
 | `scenario_2029.csv` | 2029 scenario: half of each group's CORSIA tonnes (the departures) priced at the EUA instead; change in % of revenue and rank. Upper bound, since it assumes all departures fall within 5,000 km |
 | `scenario_2029_calibrated.csv` | Same 2029 scenario calibrated with Transport & Environment coverage (44% to 59% of departing CO2, so about 27% of unpriced tonnes in scope): all low cost departures in scope, about 19% of network ones. About EUR 0.9 bn |
-| `rank_test_h1.csv` | H1 rank test: one sided Mann Whitney (low cost above network) on cost in % of revenue and % of EBIT, exact p value per scenario |
+| `rank_test_h1.csv` | H1 rank test: one sided Mann Whitney (low cost above network) on cost in % of revenue, increase in % of EBIT and cost / pre-carbon EBIT, exact p value per scenario |
 
 Figures (in `Data_aviation_allowance/figures/`): `bar_cost_central.png`, `scatter_scope_exposure.png`, `heatmap_pct_revenue.png`, `heatmap_pct_ebit.png`, `bar_ets_emissions.png`.
 
